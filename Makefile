@@ -1,33 +1,44 @@
-F08 = gfortran
-SRCDIR = src
-OBJDIR = .obj
-BINDIR = bin
-EXE = $(BINDIR)/a.out
-# SRC = $(wildcard $(SRCDIR)/*f90)
-SRC = $(addprefix $(SRCDIR)/, ncio.f90 utils.f90 dataset.f90 main.f90)
-OBJ = $(SRC:$(SRCDIR)/%.f90=$(OBJDIR)/%.o)
 
-# for netCDF
-LIB = /usr/lib
-INC = /usr/include
+FC = gfortran
 
-# compilation options
-debug=1
-ifeq ($(debug),1)
-    DFLAGS = -ffpe-trap=invalid,zero,overflow,underflow -fbacktrace -fbounds-check
-else
-    DFLAGS   = -O3
-endif
+FCFLAGS = -O2 -Wall -J$(BUILD_DIR)
+LDFLAGS = -L/c/msys64/ucrt64/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz
+FCFLAGS += -I/c/msys64/ucrt64/include
 
-# compilation and linking flags
-FLAGS = -J./$(OBJDIR) -I$(INC)
-LFLAGS = -L$(LIB) -lnetcdff -lnetcdf
+# Dossiers
+SRC_DIR = src
+BUILD_DIR = build
+BIN_DIR = bin
 
-$(EXE): $(OBJ)
-	$(F08) $(OBJ) -o $@ $(LFLAGS)
 
-$(OBJ): $(OBJDIR)/%.o : $(SRCDIR)/%.f90
-	$(F08) -c $< -o $@ $(DFLAGS) $(FLAGS)
+SRCS = $(SRC_DIR)/types.f90 \
+       $(SRC_DIR)/interp.f90 \
+       $(SRC_DIR)/ncio.f90 \
+       $(SRC_DIR)/dataset.f90 \
+       $(SRC_DIR)/main.f90
+
+
+OBJS = $(patsubst $(SRC_DIR)/%.f90, $(BUILD_DIR)/%.o, $(SRCS))
+
+
+EXEC = $(BIN_DIR)/test
+
+
+all: $(EXEC)
+
+
+$(EXEC): $(OBJS)
+	@mkdir -p $(BIN_DIR)
+	$(FC) $(OBJS) -o $@ $(LDFLAGS)
+	@echo "✅ Build successful: $@"
+
+
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.f90
+	@mkdir -p $(BUILD_DIR)
+	$(FC) $(FCFLAGS) -c $< -o $@
+
 
 clean:
-	rm $(EXE) $(OBJDIR)/* -f
+	rm -rf $(BUILD_DIR) $(BIN_DIR)
+
+.PHONY: all clean
