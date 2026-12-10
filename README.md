@@ -1,66 +1,70 @@
-dataset1d
-=========
 
- A handy in-memory netCDF Dataset for fortran, for 1-D arrays only (so making it more similar to a pandas DataFrame).
+# fdata
 
-Useful commands:
+A handy in-memory netCDF Dataset for Fortran, for 1-D arrays only (making it similar to a pandas DataFrame).
 
-    use dataset, only: Dataset
-    type(Dataset) :: ds
+> **Note:** This is a modernized fork of the original [dataset1d](https://github.com/perrette/dataset1d) project by perrette. The goal of this fork is to bring modern infrastructure (Docker, CI/CD) to this legacy scientific codebase.
 
-Allocate memory for an underlying ds%values(:,:) pointer
+## 🚀 What's New in this Fork
+- **Containerized:** Fully Dockerized environment with GCC, HDF5, and NetCDF pre-installed for reproducible builds.
+- **Build System:** Added a clean `Makefile` to handle dependencies and compilation order.
+- **CI/CD Ready:** Added GitHub Actions to automatically test the build on every push.
+- **Cleaned Repository:** Removed legacy compiled binaries (`.obj`, `bin/`) from source control.
 
-    call ds%alloc(nvar=3, nlen=5)
+## 🐳 Quick Start (Docker)
+The easiest way to build and run `fdata` is using Docker. This ensures you have all the scientific dependencies (like NetCDF and HDF5) without polluting your host machine.
 
-Define variable names (default to "v1", "v2"...)
+```bash
+# 1. Build the Docker image
+docker build -t fdata .
 
-    ds%names(1) = "x"
-    ds%names(2) = "v1"
-    ds%names(3) = "v2"
+# 2. Run the test program inside the container
+docker run --rm -v "$(pwd):/app" fdata
+```
+*(If it works, you should see the test output from `main.f90`).*
 
-Can set and get variables by name
+## 🛠 Local Build (from source)
+If you prefer to build it locally (e.g., on Linux or via MSYS2 on Windows), you will need:
+- `gfortran` (GCC Fortran compiler)
+- `libnetcdf-dev` and `libhdf5-dev` (NetCDF and HDF5 libraries)
+- `make`
 
-    call ds%setitem('x', [1.d0, 2.d0, 3.d0, 4.d0, 5.d0])
-    call ds%setitem('v1',ds%getitem('x')**2)
+```bash
+# Compile
+make
 
-Or directly access the underlying `values` attribute, using the `iname` method
-to obtain the integer position index corresponding to a variable name.
+# Run the test
+./bin/test
+```
 
-    call ds%values(:, ds%iname('v2')) = ds%values(:, ds%iname('x'))+0.d0
+## 📖 Usage
 
-Includes pretty printing or arrays a la pandas' DataFrame
+```fortran
+use dataset, only: Dataset
+type(Dataset) :: ds
 
-    call ds%print()
+! Allocate memory for an underlying ds%values(:,:) pointer
+call ds%alloc(nvar=3, nlen=5)
 
-    Dataset(nvar=3, nlen=5)
-              x          v1          v2 
-      1  1.0000E+00 1.0000E+00 1.0000E+00
-      2  2.0000E+00 4.0000E+00 2.0000E+00
-      3  3.0000E+00 9.0000E+00 3.0000E+00
-      4  4.0000E+00 1.6000E+01 4.0000E+00
-      5  5.0000E+00 2.5000E+01 5.0000E+00
+! Define variable names (default to "v1", "v2"...)
+ds%names(1) = "x"
+ds%names(2) = "v1"
+ds%names(3) = "v2"
 
-As well as netCDF I/O based on [Alex Robinson's ncio module](https://github.com/alex-robinson/ncio)
+! Can set and get variables by name
+call ds%setitem('x', [1.d0, 2.d0, 3.d0, 4.d0, 5.d0])
+call ds%setitem('v1', ds%getitem('x')**2)
 
-    call ds%write_nc('test.nc')
-    call ds%read_nc('test.nc')
+! Includes pretty printing a la pandas' DataFrame
+call ds%print()
 
-And some basic functionality such as interpolation
+! netCDF I/O based on Alex Robinson's ncio module
+call ds%write_nc('test.nc')
+call ds%read_nc('test.nc')
+```
 
-    call ds%set_index(ds%iname("x"))  ! set the x variable as index
-    ds2 = ds%interp([1.d0, 1.5d0,4.d0]) ! interpolate on new axis
+## 📄 License
+This project retains the original license (MIT). See the `LICENSE` file for details.
+Original work by perrette. Modernization by HvK_Okla.
+```
 
-    Dataset(nvar=3, nlen=3)
-              x          v1          v2 
-      1  1.0000E+00 1.0000E+00 1.0000E+00
-      2  1.5000E+00 2.5000E+00 1.5000E+00
-      3  4.0000E+00 1.6000E+01 4.0000E+00
-
-It is also possible to use methods such as slice, compress, take, to index the 
-dataset as a whole along the first (index) or second (variable) dimension.
-
-More functions such as align or reidnex could be built in.
-The current limitation is that only a single type can be represented in the 
-DataFrame (currently double precision), but this has the advantage of being 
-efficient. A more, complex, mixed-type and mixed-dimensions dataset will be 
-presented in another project.
