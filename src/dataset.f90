@@ -58,7 +58,7 @@ contains
     ! add some default names
     do i = 1,nvar
       write(dummy,*)  i
-      self%names(i) = "v"//adjustl(dummy)
+      self%names(i) = "v"//trim(adjustl(dummy))
     enddo
       
   end subroutine alloc
@@ -195,7 +195,7 @@ contains
     integer :: axis_tmp
     axis_tmp = 1
     if (present(axis)) axis_tmp = axis
-    if (axis_tmp > 2 .or. axis_tmp < 1) stop("ERROR: slice: axis must be 0 or 1")
+    if (axis_tmp > 2 .or. axis_tmp < 1) stop "ERROR: slice: axis must be 0 or 1"
     start_tmp = 1
     stop_tmp = self%nlen
     step_tmp = 1
@@ -234,10 +234,10 @@ contains
     integer :: axis_tmp
     axis_tmp = 1
     if (present(axis)) axis_tmp = axis
-    if (axis_tmp > 2 .or. axis_tmp < 1) stop("ERROR: slice: axis must be 0 or 1")
+    if (axis_tmp > 2 .or. axis_tmp < 1) stop "ERROR: slice: axis must be 0 or 1"
 
     if (axis_tmp == 1) then
-      if (size(mask) /= self%nlen) stop("ERROR: compress: mask must have same size as indexed array's dimension")
+      if (size(mask) /= self%nlen) stop "ERROR: compress: mask must have same size as indexed array's dimension"
       call ds%alloc(count(mask), self%nvar)
       j = 0
       do i=1,size(mask)
@@ -250,7 +250,7 @@ contains
       ds%metas = self%metas
       call ds%set_index(self%iindex)
     else
-      if (size(mask) /= self%nvar) stop("ERROR: compress: mask must have same size as indexed array's dimension")
+      if (size(mask) /= self%nvar) stop "ERROR: compress: mask must have same size as indexed array's dimension"
       call ds%alloc(self%nlen, count(mask))
       j = 0
       do i=1,size(mask)
@@ -280,7 +280,7 @@ contains
     integer :: axis_tmp
     axis_tmp = 1
     if (present(axis)) axis_tmp = axis
-    if (axis_tmp > 2 .or. axis_tmp < 1) stop("ERROR: slice: axis must be 0 or 1")
+    if (axis_tmp > 2 .or. axis_tmp < 1) stop "ERROR: slice: axis must be 0 or 1"
     nlen = self%nlen
 
     if (axis_tmp == 1) then
@@ -435,7 +435,7 @@ contains
     integer :: ncid, nlen, i
     names = nc_variables(fname)
     dims = nc_dimensions(fname)
-    if (size(dims) /= 1) stop("ERROR: can only read 1-dimension files as a Dataset")
+    if (size(dims) /= 1) stop "ERROR: can only read 1-dimension files as a Dataset"
     nlen = nc_size(fname, dims(1))
     call self%alloc(nlen, size(names))
     self%names = names

@@ -91,8 +91,8 @@ contains
     n1=size(x1)
     n2=size(x2)
 
-    if (.not. x1(n1)  > x1(1)) stop("get_interp_weight: assumes ascending array x1")
-    if (.not. x2(n2)  > x2(1)) stop("get_interp_weight: assumes ascending array x2")
+    if (.not. x1(n1)  > x1(1)) stop "get_interp_weight: assumes ascending array x1"
+    if (.not. x2(n2)  > x2(1)) stop "get_interp_weight: assumes ascending array x2"
      
     do i = 1,n2
       jl = locate(x1, x2(i)) 
@@ -151,7 +151,7 @@ contains
 
     ! if (n1 /= n2) then
     !   write(*,*) n1, n2
-    !   stop("grid sizes differ")
+    !   stop "grid sizes differ"
     ! endif
     scal = (x2(2)-x2(1))/(x1(2)-x1(1))
     do i=1,n2
@@ -175,7 +175,7 @@ contains
       if (debug_tmp) then
         if (.not.(x1(jl)<=x2(i).and.x1(jl+1)>x2(i))) then
           print *, 'i,jl,scal, x1(jl-1:jl+1),x2(i)',i,jl,scal,x1(jl-1:jl+1), x2(i)
-          stop("stretched grid jl determination failed")
+          stop "stretched grid jl determination failed"
         endif
       endif
       l(i) = jl
@@ -184,7 +184,7 @@ contains
         print *, 'jl',jl
         print *, 'scal',scal
         print *, 'i',i
-        stop("check that out")
+        stop "check that out"
       endif
     enddo
 
@@ -226,7 +226,7 @@ contains
       print *, 'x1(r)-x1(l):', x1(r(i))-x1(l(i))
       print *, 'x1(l)+w*(x1(r)-x1(l)):',x1(l(i))+w(i)*(x1(r(i))-x1(l(i)))
       print *, ""
-      stop("problem when calculating the weights (stretched)")
+      stop "problem when calculating the weights (stretched)"
     endif
 
     scal = (x2(2)-x2(1))/(x1(2)-x1(1))
@@ -253,10 +253,9 @@ contains
       print *, x1(i1:i2) == x2(i1:i2)
       print *, x1(i1:i2) > x2(i1:i2)
       ! print *, "x1",x1(l(i1:i2))
-      stop("check that out")
+      stop "check that out"
     endif
 
   end subroutine check_interp_weights
 
 end module interp_mod
-

@@ -1,0 +1,16 @@
+name = "fdata"
+version = "0.1.0"
+license = "MIT"
+author = "HvK_Okla"
+maintainer = "HvK_Okla"
+copyright = "Copyright 2026, HvK_Okla"
+description = "A Pandas-like DataFrame for Fortran with NetCDF I/O."
+
+[build]
+auto-executables = true
+link = ["netcdff", "netcdf", "hdf5_hl", "hdf5", "z"]
+
+[install]
+library = false
+
+[dependencies]

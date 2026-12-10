@@ -98,5 +98,6 @@ program main
       real(dp), intent(in) :: x(:)
       mysum = sum(x)
     end function mysum
-
+  print *, "Appuyez sur Entrée pour quitter..."
+  read(*,*)
 end program 
