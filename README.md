@@ -63,8 +63,10 @@ call ds%write_nc('test.nc')
 call ds%read_nc('test.nc')
 ```
 
-## 📄 License
-This project retains the original license (MIT). See the `LICENSE` file for details.
-Original work by perrette. Modernization by HvK_Okla.
-```
+## 📄 License & Credits
+This project retains the original MIT License. See the `LICENSE` file for details.
 
+For a full list of original authors, third-party libraries, and acknowledgements, please see the [CREDITS.md](CREDITS.md) file.
+
+---
+Original work by perrette. Modernization by HvK_Okla.
