@@ -1,6 +1,17 @@
 FC = gfortran
-FCFLAGS = -O2 -Wall -J. -I/c/msys64/ucrt64/include
-LDFLAGS = -L/c/msys64/ucrt64/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz
+FCFLAGS = -O2 -Wall -J.
+LDFLAGS = 
+
+# Détection de l'environnement (Windows/MSYS2 vs Linux)
+ifeq ($(OS),Windows_NT)
+    # Configuration pour Windows (MSYS2)
+    FCFLAGS += -I/c/msys64/ucrt64/include
+    LDFLAGS += -L/c/msys64/ucrt64/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz
+else
+    # Configuration pour Linux (GitHub Actions, Ubuntu, etc.)
+    # Sur Linux, NetCDF est dans les chemins par défaut, pas besoin de -I ou -L
+    LDFLAGS += -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz
+endif
 
 SRC_DIR = src
 BIN_DIR = bin
